@@ -4,6 +4,7 @@
   python3 scripts/fpm-independent-records.py --power      power check, far from thresholds only
   python3 scripts/fpm-independent-records.py              recompute the results offline
   python3 scripts/fpm-independent-records.py --check      same, and fail if they differ from the saved file
+  python3 scripts/fpm-independent-records.py --synthetic  rerun the tests on counts with no threshold effect
   python3 scripts/fpm-independent-records.py --fetch DIR  rebuild data/fpm-records.json (cache in DIR)
 
 Standard library only. Populations and thresholds come from scripts/fpm-thresholds.py.
@@ -26,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RECORDS = ROOT / "data" / "fpm-records.json"
 RESULTS = ROOT / "data" / "fpm-independent-records.json"
+CHART = ROOT / "docs" / "experiments" / "fpm-independent-records" / "gap-by-distance.svg"
 spec = importlib.util.spec_from_file_location("fpm", ROOT / "scripts" / "fpm-thresholds.py")
 fpm = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fpm)
@@ -34,6 +36,9 @@ NOW = ("voters2022", "school2022", "births2019_2022", "deaths2018_2022", "vehicl
 THEN = ("voters2010", "school2010", "births2008_2010", "deaths2008_2010", "vehicles2010")
 FAR = 0.06  # calibration towns are at least this far (log distance) from every threshold
 SETTLED = 0.005  # preview and final count agree within 0.5%
+SYNTHETIC_RUNS = 40
+# Net undercount by town size, IBGE Post-Enumeration Survey 2022, table 12 (imputation excluded).
+UNDERCOUNT = ((14000, 0.039), (25000, 0.042), (45000, 0.060), (84000, 0.062))
 CAP = 0.06  # revisions above 6% are left out of the comparison
 WINDOW = 0.03
 LOW, HIGH = 6792, 50940 * math.exp(WINDOW)
@@ -211,8 +216,12 @@ def main_rows(real, other, gaps):
             for group, near in ((real, 1.0), (other, 0.0)) for t in group]
 
 
-def level_rows(towns, points, gaps):
-    """gap = a + A * just above + B * just below + smooth size terms"""
+def level_rows(towns, points, gaps, shape="quadratic"):
+    """gap = a + A * just above + B * just below + smooth size terms
+
+    The cubic and zone shapes were added after the protocol. "zone" gives each threshold its
+    own level, so towns near it are compared with towns farther from the same threshold."""
+    middles = [math.sqrt(a * b) for a, b in zip(fpm.MAIN, fpm.MAIN[1:])]
     rows = []
     for t in towns:
         if not LOW < t["after"] <= HIGH:
@@ -220,8 +229,12 @@ def level_rows(towns, points, gaps):
         if points is not fpm.MAIN and fpm.side(t["after"], fpm.MAIN, WINDOW):
             continue
         s, size = fpm.side(t["after"], points, WINDOW), math.log(t["after"] / 20000)
-        rows.append((t["region"], [1.0, float(s > 0), float(s < 0), size, size * size],
-                     gaps[t["row"]]))
+        if shape == "zone":
+            zone = sum(t["after"] > m for m in middles)
+            terms = [size] + [float(zone == j) for j in range(1, len(fpm.MAIN))]
+        else:
+            terms = [size ** k for k in range(1, 4 if shape == "cubic" else 3)]
+        rows.append((t["region"], [1.0, float(s > 0), float(s < 0)] + terms, gaps[t["row"]]))
     return rows
 
 
@@ -337,13 +350,131 @@ def homes_test(data, records):
 LEVELS = (("2022", "census2022", "census2022", NOW + THEN), ("2010", "census2010", "census2010", THEN))
 
 
-def verdict(theta, bar):
+def verdict(theta, bar, placebo):
+    """The protocol's rules. A placebo gap as large as the threshold gap stops any conclusion."""
     low, high = theta["interval"]
+    if max(p["gap"]["estimate"] for p in placebo) >= theta["estimate"] > 0:
+        return "no conclusion: a placebo point shows a gap as large"
     if low > 0:
         return "records fall short of the final counts"
     if high < bar:
         return "records keep up with the final counts"
     return "inconclusive"
+
+
+def after_protocol(data, records):
+    """Checks added after seeing the results above."""
+    out = {}
+    for year, before, after, names in LEVELS:
+        towns = build(data, records, names, before, after)
+        gaps = gaps_of(towns)
+        parts = pieces(level_rows(towns, fpm.MAIN, gaps))
+        contrast = sorted(b[1] - b[2] for b in (fit(parts, w) for w in draws(parts)))
+        point = fit(parts)
+        found = {
+            "above_minus_below": {"estimate": round(point[1] - point[2], 4), "interval": [
+                round(contrast[int(DRAWS * q)], 4) for q in (0.025, 0.975)]},
+            "size_shape": {k: estimate(pieces(level_rows(towns, fpm.MAIN, gaps, k)), 1)
+                           for k in ("cubic", "zone")},
+            "without_one_record": {}, "profile": [],
+        }
+        for name in ("voters", "school", "births", "deaths", "vehicles"):
+            some = build(data, records, [n for n in names if not n.startswith(name)], before, after)
+            rows = level_rows(some, fpm.MAIN, gaps_of(some))
+            found["without_one_record"][name] = estimate(pieces(rows), 1)
+        bins = {}
+        for t in towns:
+            if LOW < t["after"] <= HIGH:
+                away = min((math.log(t["after"] / q) for q in fpm.MAIN), key=abs)
+                step = math.ceil(away / 0.03) - 1
+                if -4 <= step < 4:
+                    bins.setdefault(step, []).append((t["region"], [1.0], gaps[t["row"]]))
+        for step, rows in sorted(bins.items()):
+            found["profile"].append({"from": round(step * 0.03, 2), "towns": len(rows),
+                                     "gap": estimate(pieces(rows), 0)})
+        out[year] = found
+    sizes = [p for p in data["population"]["census2022"]
+             if p and fpm.side(p, fpm.MAIN, WINDOW) > 0]
+    out["mean_net_undercount_for_these_sizes"] = round(
+        sum(next(u for top, u in UNDERCOUNT if p <= top) for p in sizes) / len(sizes), 4)
+    return out
+
+
+def synthetic(data, records):
+    """Replace every count with one drawn from the records plus noise, with no threshold effect,
+    then run the same tests. Any average gap would come from the method itself."""
+    found = {}
+    for year, before, after, names in LEVELS:
+        states = sorted({c // 100000 for c in data["code"]})
+        rows = []
+        for i, count in enumerate(data["population"][after]):
+            values = [records[n][i] for n in names]
+            if count and 3000 < count < 90000 and all(values):
+                rows.append((i, [1.0] + [math.log(v) for v in values]
+                             + [float(data["code"][i] // 100000 == s) for s in states[1:]],
+                             math.log(count)))
+        beta = ols([r[1] for r in rows], [r[2] for r in rows])
+        mean = {r[0]: sum(a * b for a, b in zip(beta, r[1])) for r in rows}
+        noise = [r[2] - mean[r[0]] for r in rows]
+        for run in range(SYNTHETIC_RUNS):
+            rng = random.Random(run)
+            fake = [None] * len(data["code"])
+            for i, m in mean.items():
+                fake[i] = round(math.exp(m + rng.choice(noise)))
+            world = {**data, "population": {"after": fake}}
+            towns = build(world, records, names, "after", "after")
+            rows = level_rows(towns, fpm.MAIN, gaps_of(towns))
+            found.setdefault(f"just_above_{year}", []).append(fit(pieces(rows))[1])
+            if year == "2022":
+                # Each synthetic count keeps the town's real preview-to-final revision.
+                world["population"]["before"] = [
+                    round(f * b / a) if f and a and b else None for f, a, b in
+                    zip(fake, data["population"]["census2022"], data["population"]["preview2022"])]
+                towns = build(world, records, names, "before", "after")
+                rows = main_rows(*revised(towns, fpm.MAIN), gaps_of(towns))
+                found.setdefault("main", []).append(fit(pieces(rows))[1])
+    return {"runs": SYNTHETIC_RUNS} | {
+        k: {"mean": round(sum(v) / len(v), 4), "standard_deviation": round(spread(v), 4)}
+        for k, v in found.items()}
+
+
+def figure(results):
+    """SVG: gap between the count and the records, by distance from the nearest threshold."""
+    x = lambda v: 70 + (v + 0.12) / 0.24 * 660
+    y = lambda v: 300 - (v + 0.02) / 0.08 * 220
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" '
+           'font-family="Arial, sans-serif" role="img" aria-label="Residents counted beyond what '
+           'other records suggest, by distance from an FPM threshold, in 2010 and 2022">',
+           '<rect width="760" height="390" fill="#fff"/>',
+           '<text x="20" y="26" font-size="17" font-weight="bold" fill="#111">'
+           "Census counts run ahead of other records near FPM thresholds</text>",
+           '<text x="20" y="46" font-size="12" fill="#444">Residents counted beyond what voters, '
+           "pupils, births, deaths and vehicles suggest. 95% intervals.</text>"]
+    for level in (-0.02, 0, 0.02, 0.04, 0.06):
+        out.append(f'<line x1="70" x2="730" y1="{y(level):.1f}" y2="{y(level):.1f}" '
+                   f'stroke="{"#888" if level == 0 else "#ddd"}"/><text x="62" y="{y(level) + 4:.1f}" '
+                   f'font-size="12" text-anchor="end" fill="#555">{level * 100:+.0f}%</text>'
+                   .replace("+0%", "0"))
+    out.append(f'<line x1="{x(0)}" x2="{x(0)}" y1="70" y2="300" stroke="#111" '
+               'stroke-dasharray="4 4"/>')
+    for year, color, shift, place in (("2010", "#5b7083", -7, 80), ("2022", "#c2560c", 7, 150)):
+        out.append(f'<circle cx="{place}" cy="66" r="5" fill="{color}"/>'
+                   f'<text x="{place + 10}" y="70" font-size="13" fill="#111">{year}</text>')
+        for bin_ in results["after_protocol"][year]["profile"]:
+            at, gap = x(bin_["from"] + 0.015) + shift, bin_["gap"]
+            low, high = gap["interval"]
+            out.append(f'<line x1="{at:.1f}" x2="{at:.1f}" y1="{y(low):.1f}" y2="{y(high):.1f}" '
+                       f'stroke="{color}" stroke-width="2"/><circle cx="{at:.1f}" '
+                       f'cy="{y(gap["estimate"]):.1f}" r="5" fill="{color}"/>')
+    for v in (-0.12, -0.06, 0, 0.06, 0.12):
+        label = "threshold" if v == 0 else f"{v * 100:+.0f}%"
+        out.append(f'<text x="{x(v):.1f}" y="320" font-size="12" text-anchor="middle" '
+                   f'fill="#555">{label}</text>')
+    out.append('<text x="400" y="342" font-size="12" text-anchor="middle" fill="#444">Distance of '
+               "the census count from the nearest threshold</text>"
+               '<text x="20" y="376" font-size="11" fill="#555">Sources: IBGE, TSE, INEP, Senatran. '
+               "Calculation: scripts/fpm-independent-records.py</text></svg>")
+    return "\n".join(out) + "\n"
 
 
 def analyze(data, records):
@@ -354,14 +485,14 @@ def analyze(data, records):
     real, other = revised(towns, fpm.MAIN)
     parts = pieces(main_rows(real, other, gaps))
     theta = estimate(parts, 1)
-    out["main"] = {"towns_near": len(real), "towns_elsewhere": len(other), "gap": theta,
-                   "verdict": verdict(theta, bar["expected_gap"])}
+    out["main"] = {"towns_near": len(real), "towns_elsewhere": len(other), "gap": theta}
     away = pieces([(r, [x[0], x[2], x[3]], y) for r, x, y in main_rows([], other, gaps)])
     out["ruler_check"] = {"share_of_revision_missing_from_records_elsewhere": estimate(away, 1)}
     out["placebo"] = []
     for f in fpm.FRACTIONS:
         near, rest = revised(towns, fpm.placebo_points(fpm.MAIN, f))
         out["placebo"].append({"towns": len(near), "gap": estimate(pieces(main_rows(near, rest, gaps)), 1)})
+    out["main"]["verdict"] = verdict(theta, bar["expected_gap"], out["placebo"])
     cross = lambda t: fpm.coefficient(t["after"]) > fpm.coefficient(t["before"])
     out["crossers_only"] = {"towns": sum(map(cross, real)), "gap": estimate(
         pieces(main_rows([t for t in real if cross(t)], other, gaps)), 1)}
@@ -380,6 +511,7 @@ def analyze(data, records):
     out["levels"] = {year: level_test(data, records, year, *rest) for year, *rest in LEVELS}
     out["levels_pooled"] = pooled_level(data, records)
     out["homes"] = homes_test(data, records)
+    out["after_protocol"] = after_protocol(data, records)
     return out
 
 
@@ -493,6 +625,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--power", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--synthetic", action="store_true")
     parser.add_argument("--fetch", type=Path)
     args = parser.parse_args()
     if args.fetch:
@@ -504,14 +637,21 @@ def main():
     if args.power:
         print(json.dumps(power(data, records), indent=1))
         return
-    text = json.dumps(analyze(data, records), indent=2) + "\n"
-    if args.check:
-        if text != RESULTS.read_text():
-            sys.exit("Results differ from data/fpm-independent-records.json")
-        print("Results match")
+    saved = json.loads(RESULTS.read_text()) if RESULTS.exists() else {}
+    if args.synthetic:
+        saved["synthetic"] = synthetic(data, records)
+        RESULTS.write_text(json.dumps(saved, indent=2) + "\n")
+        print(json.dumps(saved["synthetic"], indent=1))
         return
-    RESULTS.write_text(text)
-    print(text)
+    results = analyze(data, records)
+    results["synthetic"] = saved.get("synthetic")  # slow, so only --synthetic recomputes it
+    if args.check:
+        if results != saved or figure(results) != CHART.read_text():
+            sys.exit("Results differ from data/fpm-independent-records.json or its chart")
+        print("Results match (the synthetic runs are not repeated here)")
+        return
+    RESULTS.write_text(json.dumps(results, indent=2) + "\n")
+    CHART.write_text(figure(results))
 
 
 if __name__ == "__main__":

@@ -39,4 +39,7 @@ educational indicators) as linked in data/education-peers.json.
 Municipal populations near transfer thresholds come from IBGE, with coefficients from
 the Tribunal de Contas da União (TCU) and payments from Brazil’s National Treasury,
 as linked in data/fpm-thresholds.json.
+The records compared with those populations come from the Tribunal Superior Eleitoral
+(TSE), IBGE (civil registry and Censo 2022), INEP (Censo Escolar) and Senatran, as listed
+in data/fpm-records.json.
  See /sources for series and methodology.

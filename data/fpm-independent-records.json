@@ -1,0 +1,781 @@
+{
+  "power": {
+    "expected": {
+      "revised_up_near": 0.5387,
+      "revised_up_placebo": 0.2219,
+      "extra_share": 0.588,
+      "mean_revision": 0.0224,
+      "expected_gap": 0.0132
+    },
+    "main": {
+      "towns_near": 160,
+      "towns_elsewhere": 558,
+      "noise": 0.0728,
+      "standard_error": 0.0067,
+      "detectable_80_percent": 0.0187,
+      "power_at_expected": 0.51,
+      "power_if_every_added_resident": 0.92
+    },
+    "level 2022": {
+      "towns_above": 604,
+      "noise": 0.0751,
+      "standard_error": 0.0033,
+      "detectable_80_percent": 0.0093
+    },
+    "level 2010": {
+      "towns_above": 541,
+      "noise": 0.0886,
+      "standard_error": 0.0039,
+      "detectable_80_percent": 0.0108
+    }
+  },
+  "main": {
+    "towns_near": 160,
+    "towns_elsewhere": 558,
+    "gap": {
+      "estimate": 0.0127,
+      "interval": [
+        0.0023,
+        0.0229
+      ],
+      "standard_error": 0.0053
+    },
+    "verdict": "no conclusion: a placebo point shows a gap as large"
+  },
+  "ruler_check": {
+    "share_of_revision_missing_from_records_elsewhere": {
+      "estimate": 0.3595,
+      "interval": [
+        -0.0883,
+        0.7616
+      ],
+      "standard_error": 0.213
+    }
+  },
+  "placebo": [
+    {
+      "towns": 72,
+      "gap": {
+        "estimate": -0.0161,
+        "interval": [
+          -0.0335,
+          0.002
+        ],
+        "standard_error": 0.0088
+      }
+    },
+    {
+      "towns": 72,
+      "gap": {
+        "estimate": 0.0062,
+        "interval": [
+          -0.009,
+          0.0217
+        ],
+        "standard_error": 0.0081
+      }
+    },
+    {
+      "towns": 69,
+      "gap": {
+        "estimate": 0.0142,
+        "interval": [
+          -0.0068,
+          0.0363
+        ],
+        "standard_error": 0.0111
+      }
+    }
+  ],
+  "crossers_only": {
+    "towns": 124,
+    "gap": {
+      "estimate": 0.0104,
+      "interval": [
+        -0.0013,
+        0.0216
+      ],
+      "standard_error": 0.0059
+    }
+  },
+  "without_one_record": {
+    "voters": {
+      "estimate": 0.0255,
+      "interval": [
+        0.0106,
+        0.0392
+      ],
+      "standard_error": 0.0073
+    },
+    "school": {
+      "estimate": 0.0024,
+      "interval": [
+        -0.0099,
+        0.0136
+      ],
+      "standard_error": 0.006
+    },
+    "births": {
+      "estimate": 0.0137,
+      "interval": [
+        0.0033,
+        0.0241
+      ],
+      "standard_error": 0.0053
+    },
+    "deaths": {
+      "estimate": 0.0096,
+      "interval": [
+        -0.0005,
+        0.02
+      ],
+      "standard_error": 0.0052
+    },
+    "vehicles": {
+      "estimate": 0.0129,
+      "interval": [
+        0.0019,
+        0.0234
+      ],
+      "standard_error": 0.0056
+    }
+  },
+  "one_record": {
+    "voters": {
+      "estimate": -0.0054,
+      "interval": [
+        -0.0212,
+        0.0109
+      ],
+      "standard_error": 0.0082
+    },
+    "school": {
+      "estimate": 0.0273,
+      "interval": [
+        0.0047,
+        0.0508
+      ],
+      "standard_error": 0.0119
+    },
+    "births": {
+      "estimate": 0.0089,
+      "interval": [
+        -0.016,
+        0.0361
+      ],
+      "standard_error": 0.0134
+    },
+    "deaths": {
+      "estimate": 0.0236,
+      "interval": [
+        -0.0114,
+        0.0551
+      ],
+      "standard_error": 0.0175
+    },
+    "vehicles": {
+      "estimate": 0.0044,
+      "interval": [
+        -0.0456,
+        0.0551
+      ],
+      "standard_error": 0.0247
+    }
+  },
+  "levels": {
+    "2022": {
+      "just_above": {
+        "estimate": 0.0193,
+        "interval": [
+          0.0125,
+          0.0272
+        ],
+        "standard_error": 0.0038
+      },
+      "just_below": {
+        "estimate": 0.0061,
+        "interval": [
+          -0.0034,
+          0.0158
+        ],
+        "standard_error": 0.0049
+      },
+      "placebo_above": [
+        {
+          "estimate": -0.0156,
+          "interval": [
+            -0.0236,
+            -0.0083
+          ],
+          "standard_error": 0.004
+        },
+        {
+          "estimate": -0.0114,
+          "interval": [
+            -0.0213,
+            -0.0016
+          ],
+          "standard_error": 0.0051
+        },
+        {
+          "estimate": 0.0019,
+          "interval": [
+            -0.0068,
+            0.011
+          ],
+          "standard_error": 0.0046
+        }
+      ]
+    },
+    "2010": {
+      "just_above": {
+        "estimate": 0.0188,
+        "interval": [
+          0.0113,
+          0.0265
+        ],
+        "standard_error": 0.0039
+      },
+      "just_below": {
+        "estimate": 0.0145,
+        "interval": [
+          0.0026,
+          0.0275
+        ],
+        "standard_error": 0.0064
+      },
+      "placebo_above": [
+        {
+          "estimate": -0.0086,
+          "interval": [
+            -0.0187,
+            0.0011
+          ],
+          "standard_error": 0.005
+        },
+        {
+          "estimate": -0.0051,
+          "interval": [
+            -0.0159,
+            0.0056
+          ],
+          "standard_error": 0.0055
+        },
+        {
+          "estimate": -0.0012,
+          "interval": [
+            -0.0117,
+            0.0093
+          ],
+          "standard_error": 0.0054
+        }
+      ]
+    }
+  },
+  "levels_pooled": {
+    "estimate": 0.0191,
+    "interval": [
+      0.0135,
+      0.0245
+    ],
+    "standard_error": 0.0028
+  },
+  "homes": {
+    "per_home": {
+      "just_above": {
+        "estimate": 0.0085,
+        "interval": [
+          0.0013,
+          0.0158
+        ],
+        "standard_error": 0.0037
+      },
+      "placebo_above": [
+        {
+          "estimate": -0.0002,
+          "interval": [
+            -0.0075,
+            0.0068
+          ],
+          "standard_error": 0.0036
+        },
+        {
+          "estimate": 0.0004,
+          "interval": [
+            -0.0076,
+            0.0088
+          ],
+          "standard_error": 0.0042
+        },
+        {
+          "estimate": 0.0039,
+          "interval": [
+            -0.0038,
+            0.0116
+          ],
+          "standard_error": 0.004
+        }
+      ]
+    },
+    "occupied_share": {
+      "just_above": {
+        "estimate": 0.0103,
+        "interval": [
+          0.004,
+          0.0172
+        ],
+        "standard_error": 0.0034
+      },
+      "placebo_above": [
+        {
+          "estimate": 0.0012,
+          "interval": [
+            -0.0077,
+            0.0104
+          ],
+          "standard_error": 0.0046
+        },
+        {
+          "estimate": -0.0054,
+          "interval": [
+            -0.0152,
+            0.0049
+          ],
+          "standard_error": 0.0052
+        },
+        {
+          "estimate": -0.0025,
+          "interval": [
+            -0.0114,
+            0.0062
+          ],
+          "standard_error": 0.0044
+        }
+      ]
+    },
+    "vacant_share": {
+      "just_above": {
+        "estimate": -0.0035,
+        "interval": [
+          -0.0065,
+          -0.0008
+        ],
+        "standard_error": 0.0014
+      },
+      "placebo_above": [
+        {
+          "estimate": -0.0021,
+          "interval": [
+            -0.0055,
+            0.0015
+          ],
+          "standard_error": 0.0019
+        },
+        {
+          "estimate": 0.0018,
+          "interval": [
+            -0.0022,
+            0.0059
+          ],
+          "standard_error": 0.0021
+        },
+        {
+          "estimate": 0.0005,
+          "interval": [
+            -0.0031,
+            0.0041
+          ],
+          "standard_error": 0.0019
+        }
+      ]
+    },
+    "no_interview_share": {
+      "just_above": {
+        "estimate": -0.0014,
+        "interval": [
+          -0.0027,
+          -0.0001
+        ],
+        "standard_error": 0.0006
+      },
+      "placebo_above": [
+        {
+          "estimate": -0.0009,
+          "interval": [
+            -0.0026,
+            0.0008
+          ],
+          "standard_error": 0.0009
+        },
+        {
+          "estimate": -0.0001,
+          "interval": [
+            -0.0019,
+            0.0017
+          ],
+          "standard_error": 0.0009
+        },
+        {
+          "estimate": -0.0011,
+          "interval": [
+            -0.0028,
+            0.0009
+          ],
+          "standard_error": 0.0009
+        }
+      ]
+    }
+  },
+  "after_protocol": {
+    "2022": {
+      "above_minus_below": {
+        "estimate": 0.0132,
+        "interval": [
+          0.0029,
+          0.0247
+        ]
+      },
+      "size_shape": {
+        "cubic": {
+          "estimate": 0.0175,
+          "interval": [
+            0.0102,
+            0.0257
+          ],
+          "standard_error": 0.004
+        },
+        "zone": {
+          "estimate": 0.017,
+          "interval": [
+            0.0096,
+            0.0254
+          ],
+          "standard_error": 0.004
+        }
+      },
+      "without_one_record": {
+        "voters": {
+          "estimate": 0.0232,
+          "interval": [
+            0.0147,
+            0.0324
+          ],
+          "standard_error": 0.0045
+        },
+        "school": {
+          "estimate": 0.0159,
+          "interval": [
+            0.0085,
+            0.0238
+          ],
+          "standard_error": 0.0038
+        },
+        "births": {
+          "estimate": 0.0194,
+          "interval": [
+            0.0125,
+            0.0273
+          ],
+          "standard_error": 0.0038
+        },
+        "deaths": {
+          "estimate": 0.0197,
+          "interval": [
+            0.0125,
+            0.0277
+          ],
+          "standard_error": 0.0038
+        },
+        "vehicles": {
+          "estimate": 0.0166,
+          "interval": [
+            0.0098,
+            0.0247
+          ],
+          "standard_error": 0.0038
+        }
+      },
+      "profile": [
+        {
+          "from": -0.12,
+          "towns": 226,
+          "gap": {
+            "estimate": 0.0039,
+            "interval": [
+              -0.0082,
+              0.0156
+            ],
+            "standard_error": 0.0059
+          }
+        },
+        {
+          "from": -0.09,
+          "towns": 251,
+          "gap": {
+            "estimate": 0.0094,
+            "interval": [
+              -0.0,
+              0.0187
+            ],
+            "standard_error": 0.0047
+          }
+        },
+        {
+          "from": -0.06,
+          "towns": 253,
+          "gap": {
+            "estimate": 0.0211,
+            "interval": [
+              0.0105,
+              0.0335
+            ],
+            "standard_error": 0.006
+          }
+        },
+        {
+          "from": -0.03,
+          "towns": 212,
+          "gap": {
+            "estimate": 0.0165,
+            "interval": [
+              0.0065,
+              0.0264
+            ],
+            "standard_error": 0.0051
+          }
+        },
+        {
+          "from": 0.0,
+          "towns": 604,
+          "gap": {
+            "estimate": 0.0288,
+            "interval": [
+              0.0205,
+              0.0379
+            ],
+            "standard_error": 0.0044
+          }
+        },
+        {
+          "from": 0.03,
+          "towns": 337,
+          "gap": {
+            "estimate": 0.0221,
+            "interval": [
+              0.0118,
+              0.0334
+            ],
+            "standard_error": 0.0055
+          }
+        },
+        {
+          "from": 0.06,
+          "towns": 300,
+          "gap": {
+            "estimate": 0.0121,
+            "interval": [
+              0.0019,
+              0.023
+            ],
+            "standard_error": 0.0055
+          }
+        },
+        {
+          "from": 0.09,
+          "towns": 191,
+          "gap": {
+            "estimate": -0.0011,
+            "interval": [
+              -0.0109,
+              0.0094
+            ],
+            "standard_error": 0.005
+          }
+        }
+      ]
+    },
+    "2010": {
+      "above_minus_below": {
+        "estimate": 0.0043,
+        "interval": [
+          -0.0104,
+          0.0184
+        ]
+      },
+      "size_shape": {
+        "cubic": {
+          "estimate": 0.0167,
+          "interval": [
+            0.0086,
+            0.0252
+          ],
+          "standard_error": 0.0042
+        },
+        "zone": {
+          "estimate": 0.0174,
+          "interval": [
+            0.0093,
+            0.0256
+          ],
+          "standard_error": 0.0042
+        }
+      },
+      "without_one_record": {
+        "voters": {
+          "estimate": 0.0186,
+          "interval": [
+            0.0092,
+            0.0278
+          ],
+          "standard_error": 0.0048
+        },
+        "school": {
+          "estimate": 0.0193,
+          "interval": [
+            0.0101,
+            0.0283
+          ],
+          "standard_error": 0.0046
+        },
+        "births": {
+          "estimate": 0.0184,
+          "interval": [
+            0.0107,
+            0.0262
+          ],
+          "standard_error": 0.0039
+        },
+        "deaths": {
+          "estimate": 0.0192,
+          "interval": [
+            0.0116,
+            0.0269
+          ],
+          "standard_error": 0.0039
+        },
+        "vehicles": {
+          "estimate": 0.0181,
+          "interval": [
+            0.0103,
+            0.026
+          ],
+          "standard_error": 0.004
+        }
+      },
+      "profile": [
+        {
+          "from": -0.12,
+          "towns": 210,
+          "gap": {
+            "estimate": 0.0136,
+            "interval": [
+              0.0002,
+              0.027
+            ],
+            "standard_error": 0.0068
+          }
+        },
+        {
+          "from": -0.09,
+          "towns": 286,
+          "gap": {
+            "estimate": 0.0123,
+            "interval": [
+              0.0023,
+              0.0227
+            ],
+            "standard_error": 0.0052
+          }
+        },
+        {
+          "from": -0.06,
+          "towns": 261,
+          "gap": {
+            "estimate": 0.0165,
+            "interval": [
+              0.0064,
+              0.0271
+            ],
+            "standard_error": 0.0052
+          }
+        },
+        {
+          "from": -0.03,
+          "towns": 168,
+          "gap": {
+            "estimate": 0.0241,
+            "interval": [
+              0.0109,
+              0.0385
+            ],
+            "standard_error": 0.0069
+          }
+        },
+        {
+          "from": 0.0,
+          "towns": 541,
+          "gap": {
+            "estimate": 0.0267,
+            "interval": [
+              0.0183,
+              0.0347
+            ],
+            "standard_error": 0.0041
+          }
+        },
+        {
+          "from": 0.03,
+          "towns": 367,
+          "gap": {
+            "estimate": 0.0118,
+            "interval": [
+              0.0029,
+              0.0214
+            ],
+            "standard_error": 0.0048
+          }
+        },
+        {
+          "from": 0.06,
+          "towns": 298,
+          "gap": {
+            "estimate": 0.0169,
+            "interval": [
+              0.0045,
+              0.0317
+            ],
+            "standard_error": 0.0069
+          }
+        },
+        {
+          "from": 0.09,
+          "towns": 201,
+          "gap": {
+            "estimate": 0.0028,
+            "interval": [
+              -0.0095,
+              0.0153
+            ],
+            "standard_error": 0.0064
+          }
+        }
+      ]
+    },
+    "mean_net_undercount_for_these_sizes": 0.0456
+  },
+  "synthetic": {
+    "runs": 40,
+    "just_above_2022": {
+      "mean": -0.0013,
+      "standard_deviation": 0.005
+    },
+    "main": {
+      "mean": 0.0006,
+      "standard_deviation": 0.0096
+    },
+    "just_above_2010": {
+      "mean": -0.0005,
+      "standard_deviation": 0.005
+    }
+  }
+}
