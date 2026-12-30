@@ -30,11 +30,11 @@ The third row matters most, and our protocol missed it. We had assumed that a to
 
 The [protocol](../docs/experiments/fpm-independent-records/protocol.md) and the code for its tests were committed before any record was compared with a threshold.
 
-We predict each town's population from ten numbers: registered voters ([TSE](https://dadosabertos.tse.jus.br/)), primary pupils, births, deaths and vehicles ([IBGE municipal surveys](https://servicodados.ibge.gov.br/api/docs/pesquisas), from INEP, the civil registry and Senatran), each for recent years and for about 2010. The 2010 test uses only the earlier five. The rule is learned only from towns more than 6% from every threshold, and each town is predicted by a fit that left out its region. The gap is the log of the census count minus the log of the prediction. Intervals come from 2,000 resamples of whole IBGE intermediate regions.
+We predict each town's population from ten numbers: registered voters ([TSE](https://dadosabertos.tse.jus.br/)), primary pupils, births, deaths and vehicles ([IBGE municipal data](https://servicodados.ibge.gov.br/api/v1/pesquisas/20/indicadores/0), from INEP, the civil registry and Senatran), each for recent years and for about 2010. The 2010 test uses only the earlier five. The rule is learned only from towns more than 6% from every threshold, and each town is predicted by a fit that left out its region. The gap is the log of the census count minus the log of the prediction. Intervals come from 2,000 resamples of whole IBGE intermediate regions.
 
 The final count is part of the gap and also decides which towns are "just above". That could create a false gap. Two checks address it:
 
-- **Synthetic counts.** We replaced every count with one drawn from the records plus random error, with no threshold effect, and ran the same tests 40 times. The average gap just above was −0.1% in both years. The method does not create the result.
+- **Synthetic counts.** We replaced every count with one drawn from the records plus random error, with no threshold effect, and ran the same tests 40 times. The average gap just above was within 0.15% of zero in both years. The method does not create the result.
 - **Placebo points**, where no money changes. They did not all sit at zero. In 2022 the gaps were −1.6%, −1.1% and +0.2%. In 2010 they were −0.9%, −0.5% and −0.1%. None is positive and as large as at the thresholds. The negative values may reflect the raised counts on both sides of each threshold, but we have not shown that.
 
 ## Main test: towns revised up after the preview
